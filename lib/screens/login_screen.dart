@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/screens/signup_screen.dart';
+import 'package:ecommerce_app/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -35,7 +36,15 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       
       // 4. If login is successful, the AuthWrapper's stream
-      //    will auto-navigate to HomeScreen. We don't need to do it here.
+      //    will auto-navigate to HomeScreen. To make the UX immediate
+      //    (and avoid waiting for the stream rebuild), navigate directly.
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => const HomeScreen(),
+          ),
+        );
+      }
 
     } on FirebaseAuthException catch (e) {
       // 5. This 'catch' block handles Firebase-specific errors
@@ -46,16 +55,18 @@ class _LoginScreenState extends State<LoginScreen> {
         message = 'Wrong password provided.';
       }
       
-      // 6. Show the error message in a SnackBar
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red,
-        ),
-      );
+      // 6. Show the error message in a SnackBar if still mounted
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } catch (e) {
       // 7. Catch any other general errors
-      print(e);
+      debugPrint(e.toString());
     }
 
     // 8. ALWAYS set loading to false at the end

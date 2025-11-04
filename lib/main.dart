@@ -5,20 +5,32 @@ import 'firebase_options.dart';
 import 'package:ecommerce_app/screens/auth_wrapper.dart';
 
 Future<void> main() async {
-  // Preserve the native splash while we initialize
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  try {
+    // Preserve the native splash while we initialize
+    WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+    FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  // Initialize Firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+    // Initialize Firebase with error handling
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
 
-  // Run the app
-  runApp(const MyApp());
+    // Run the app
+    runApp(const MyApp());
 
-  // Remove the splash screen now that app has started
-  FlutterNativeSplash.remove();
+    // Remove the splash screen now that app has started
+    FlutterNativeSplash.remove();
+  } catch (e) {
+    print('Error initializing app: $e');
+    // Run a basic version of the app that shows an error
+    runApp(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Text('Error initializing app: $e'),
+        ),
+      ),
+    ));
+  }
 }
 
 class MyApp extends StatelessWidget {

@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/screens/login_screen.dart';
+import 'package:ecommerce_app/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -32,7 +33,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
         password: _passwordController.text.trim(),
       );
       
-      // 2. AuthWrapper will auto-navigate to HomeScreen.
+      // 2. AuthWrapper will auto-navigate to HomeScreen. To make the UX
+      //    immediate, navigate directly to HomeScreen after successful signup.
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => const HomeScreen(),
+          ),
+        );
+      }
 
     } on FirebaseAuthException catch (e) {
       // 3. Handle specific sign-up errors
@@ -43,14 +52,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
         message = 'An account already exists for that email.';
       }
       
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
     }
 
     if (mounted) {
